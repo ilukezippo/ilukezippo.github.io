@@ -170,7 +170,7 @@ dialog button{margin:10px auto 0;display:block;min-height:44px;padding:0 22px;bo
         <p class="byline">Made in Kuwait by <b>ilukezippo</b>, also known as BoYaoqub</p>
       </div>
       <div>
-        <p>Free, open-source apps for Windows, Steam Deck and Android. Each one does a single job well: convert files, fix contacts, fetch subtitles, update apps, repair Windows, download videos on your phone, turn a Galaxy Z Fold into a laptop and make games easier to play. In English and Arabic.</p>
+        <p>Free, open-source apps for Windows, Steam Deck and Android. Each one does a single job well: convert files, fix contacts, fetch subtitles, update apps, repair Windows, download videos on your phone, compare prices across Kuwait's online stores, turn a Galaxy Z Fold into a laptop and make games easier to play. In English and Arabic.</p>
         <div class="figs" id="figs"></div>
       </div>
     </div>
@@ -284,7 +284,13 @@ const apps=[
  desc:'Turns the bottom half of a Galaxy Z Fold into a Windows-style keyboard and trackpad, so the top half works like a laptop screen, in any app. Pair it with a remote desktop app like Splashtop and you get a real laptop.',
  f:['Full Windows layout: Esc, F1–F12, Ctrl, Win, Alt, arrows and key repeat','Trackpad with tap to click, right-click, two-finger scroll and drag, plus a scroll strip and mouse Back, Forward and PrtSc','Auto split screen: your app on top, LapFold below; turn it on from the notification or Quick Settings','Move the keyboard anywhere, resize every part, hide it with a swipe-down animation; dark and light themes'],
  meta:['Android 13+','APK','MIT','Kotlin'],
- shots:[['lf-laptop','Your app on top, keyboard and trackpad below'],['lf-dark','Dark theme'],['lf-light','Light theme']]}
+ shots:[['lf-laptop','Your app on top, keyboard and trackpad below'],['lf-dark','Dark theme'],['lf-light','Light theme']]},
+{id:'wainah',dl:'apk',g:3,name:'Wainah',c:'#0e7c66',icon:'img/wainah-icon.webp',tag:'Type it once. See every store in Kuwait that sells it.',site:'https://ilukezippo.github.io/Wainah/',
+ desc:'A free, ad-free shopping search for Android. Wainah (<span lang="ar" dir="rtl">وينه؟</span>, "where is it?") searches 56 Kuwaiti and international stores at once, from Xcite, Blink, Jarir and Lulu to Noon and Amazon, and puts every result in one list with live prices in KWD.',
+ f:['One search across every store, with photo, price in KWD, old price, store and stock','Results stream in as each store answers; slow stores never hold up fast ones','Sort by best match or price; filter by in stock, local or international, price range and store','Categories, store search in English or Arabic, an in-app store browser, dark and light themes'],
+ meta:['Android 8.0+','APK','MIT','Kotlin'],
+ hero:['wn-feature','Every store in Kuwait. One search.'],
+ shots:[['wn-results','367 results from 38 stores, cheapest first'],['wn-feature','Every store in Kuwait. One search.']]}
 ];
 const $=s=>document.querySelector(s);
 const ico=(a,cls='')=>a.svg?a.svg:`<img src="${a.icon}" alt="" class="${cls}" width="56" height="56">`;
