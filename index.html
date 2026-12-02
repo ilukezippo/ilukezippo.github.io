@@ -249,11 +249,11 @@ const apps=[
  f:['Find the problem: type what\'s wrong in English or Arabic, or run a quick check of disk space, updates, network and disk health','Repair: DISM ScanHealth and RestoreHealth, sfc /scannow, CHKDSK, network reset','Cleanup: temp and prefetch files, Recycle Bin, DNS cache, component store, stuck Windows Update downloads','Restore point before repairs, skip or cancel any time, light and dark themes'],
  meta:['Windows 10 / 11','Single .exe','MIT','English / العربية'],
  shots:[['wf-main','Diagnose: find the problem and the steps that fix it'],['wf-repair','Repair & Cleanup: tick the steps you want'],['wf-running','Log: every command\'s output, live'],['wf-light','Light theme'],['wf-settings','Settings'],['wf-about','About']]},
-{id:'turbotap',dl:'exe',g:2,name:'TurboTap',c:'#6a6aff',icon:'img/turbotap-icon.webp',tag:'Hold a button. TurboTap taps it for you.',
- desc:'Rapid-fire for your keyboard, mouse and game controller. Hold a key and it taps up to 50 times a second, or press once to auto-tap until you press again. Made for button-mashing games.',
- f:['Keyboard, mouse and controllers: DualSense, DualShock 4, Xbox, Switch Pro','1–50 taps per second, hold or toggle mode, optional human-like randomizing','Built-in tester shows the real taps per second','Limit turbo to one game window, F8 on/off hotkey, per-game profiles'],
- meta:['Windows 10 / 11','Single .exe','MIT','Python'],
- shots:[['tt-main','Speed and options'],['tt-tester','Tester with turbo on the E key'],['tt-keyboard','Keyboard tab'],['tt-controller','Controller setup'],['tt-pad','Tester with a PS5 controller']]},
+{id:'turbotap',dl:'exe',dl2:'apk',dl2pre:'android-v',dl2url:'https://github.com/ilukezippo/TurboTap/releases/download/android-v1.0/TurboTap-Android.apk',also:'android',g:2,name:'TurboTap',c:'#6a6aff',icon:'img/turbotap-icon.webp',tag:'Hold a button. TurboTap taps it for you.',
+ desc:'Rapid-fire for your keyboard, mouse and game controller on Windows: hold a key and it taps up to 50 times a second, or press once to auto-tap until you press again. On Android it taps the screen for you, perfect for spamming likes on a live stream.',
+ f:['Keyboard, mouse and controllers: DualSense, DualShock 4, Xbox, Switch Pro','1–50 taps per second, hold or toggle mode, optional human-like randomizing','Built-in tester shows the real taps per second; F8 on/off hotkey and per-game profiles','Android app: floating controls over any app, up to 9 targets, random spot and timing, no root'],
+ meta:['Windows 10 / 11','Android 8+','Single .exe or APK','MIT','Python · Kotlin'],
+ shots:[['tt-main','Speed and options'],['tt-tester','Tester with turbo on the E key'],['tt-keyboard','Keyboard tab'],['tt-controller','Controller setup'],['tt-pad','Tester with a PS5 controller'],['tt-android-overlay','Android: floating controls tapping over a live stream'],['tt-android-main','Android: speed and stopping options']]},
 {id:'xbox-iso-extractor',dl:'zip',g:2,name:'XBOX ISO Extractor',repo:'XBOX-ISO-Extractor',c:'#107c10',icon:'img/xbox-icon.webp',tag:'Extract, create and convert Original Xbox and Xbox 360 ISOs.',
  desc:'A modern window for the extract-xiso and iso2god command-line tools. Pick a mode, drop in one ISO or a whole folder, and watch the live log. An updated and enhanced take on extract-xiso-gui by KilLo445.',
  f:['Original Xbox: extract, create a bootable XISO, rewrite to strip padding, list files','Xbox 360: extract to XEX folders or convert to Games on Demand, with trimming','Batch processing and drag and drop','Deletes source ISOs only after a verified successful process'],
@@ -304,7 +304,7 @@ const media=(a,s)=>s[2]=='wheel'?`<div class="dw"></div>`:s[2]=='video'?`<video 
 const card=a=>{
   const shot=a.shots?`<div class="main">${media(a,a.shots[0])}</div>`+(a.shots.length>1?`<div class="thumbs">${a.shots.map((s,i)=>`<button type="button" aria-pressed="${i==0}" data-app="${a.id}" data-i="${i}" aria-label="${s[1]}"><img src="${src(s[0])}" alt="" loading="lazy"></button>`).join('')}</div>`:'')
     :`<div class="main noshot">${ico(a)}<ul>${a.chips.map(c=>`<li>${c}</li>`).join('')}</ul></div>`;
-  return `<article class="app" id="${a.id}" style="--c:${a.c}"><div class="shots">${shot}</div><div class="info"><div class="head">${ico(a)}<div><h3>${a.name}</h3><div class="tag">${a.tag}</div></div></div><p>${a.desc}</p><ul class="f">${a.f.map(x=>`<li>${x}</li>`).join('')}</ul><div class="meta">${a.meta.map(m=>`<span>${m}</span>`).join('')}</div><div class="btns">${a.dl2?`<a class="btn p" data-dl="${a.id}" href="${repo(a)}/releases/latest">${winIcon}Download for Windows</a><a class="btn p" data-dl2="${a.id}" href="${repo(a)}/releases/latest">${andIcon}Download for Android</a>`:`<a class="btn p" data-dl="${a.id}" href="${repo(a)}/releases/latest">${dlIcon}Download</a>`}<a class="btn" href="${repo(a)}">${ghIcon}View on GitHub</a>${a.site?`<a class="btn" href="${a.site}">Website</a>`:''}</div><p class="dl-ver" data-ver="${a.id}">Latest release on GitHub</p></div></article>`;
+  return `<article class="app" id="${a.id}" style="--c:${a.c}"><div class="shots">${shot}</div><div class="info"><div class="head">${ico(a)}<div><h3>${a.name}</h3><div class="tag">${a.tag}</div></div></div><p>${a.desc}</p><ul class="f">${a.f.map(x=>`<li>${x}</li>`).join('')}</ul><div class="meta">${a.meta.map(m=>`<span>${m}</span>`).join('')}</div><div class="btns">${a.dl2?`<a class="btn p" data-dl="${a.id}" href="${repo(a)}/releases/latest">${winIcon}Download for Windows</a><a class="btn p" data-dl2="${a.id}" href="${a.dl2url||repo(a)+'/releases/latest'}">${andIcon}Download for Android</a>`:`<a class="btn p" data-dl="${a.id}" href="${repo(a)}/releases/latest">${dlIcon}Download</a>`}<a class="btn" href="${repo(a)}">${ghIcon}View on GitHub</a>${a.site?`<a class="btn" href="${a.site}">Website</a>`:''}</div><p class="dl-ver" data-ver="${a.id}">Latest release on GitHub</p></div></article>`;
 };
 const plat=a=>a.id=='cheatdeck-2'?'steam-deck':a.g==3?'android':'windows';
 const onTab=(a,k)=>plat(a)==k||a.also==k;
@@ -376,7 +376,15 @@ apps.forEach(async a=>{
   if(!rel){try{const res=await fetch(`https://api.github.com/repos/ilukezippo/${r}/releases/latest`,{headers:{Accept:'application/vnd.github+json'}});if(!res.ok)return;const j=await res.json();rel={tag:j.tag_name,assets:(j.assets||[]).map(x=>({name:x.name,url:x.browser_download_url}))};try{sessionStorage.setItem(k,JSON.stringify(rel))}catch(e){}}catch(e){return}}
   const f=pickAsset(rel.assets,a.dl);if(!f)return;
   document.querySelectorAll(`[data-dl="${a.id}"]`).forEach(b=>b.href=f.url);
-  const f2=a.dl2&&rel.assets.find(x=>x.name.toLowerCase().endsWith('.'+a.dl2));
+  let f2=a.dl2&&rel.assets.find(x=>x.name.toLowerCase().endsWith('.'+a.dl2));
+  if(a.dl2pre){ // the APK lives in its own release line (tags like android-v1.0)
+    const k2='rels:'+r;let r2=null;
+    try{r2=JSON.parse(sessionStorage.getItem(k2))}catch(e){}
+    if(!r2){try{const res=await fetch(`https://api.github.com/repos/ilukezippo/${r}/releases?per_page=30`,{headers:{Accept:'application/vnd.github+json'}});
+      if(res.ok){const j=(await res.json()).find(x=>!x.draft&&!x.prerelease&&x.tag_name.startsWith(a.dl2pre)&&(x.assets||[]).some(y=>y.name.toLowerCase().endsWith('.'+a.dl2)));
+        if(j){const y=j.assets.find(y=>y.name.toLowerCase().endsWith('.'+a.dl2));r2={tag:j.tag_name,name:y.name,url:y.browser_download_url};try{sessionStorage.setItem(k2,JSON.stringify(r2))}catch(e){}}}}catch(e){}}
+    f2=r2?{name:r2.tag+' · '+r2.name,url:r2.url}:null;
+  }
   if(f2)document.querySelectorAll(`[data-dl2="${a.id}"]`).forEach(b=>b.href=f2.url);
   document.querySelectorAll(`[data-ver="${a.id}"]`).forEach(v=>v.textContent=`${rel.tag?rel.tag+' · ':''}${f.name}${f2?' · '+f2.name:''}`);
 });
