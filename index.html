@@ -126,8 +126,15 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:10px 24px;justify-content:space-bet
 .zt strong{font:700 17px "Inter Tight",Inter,sans-serif;white-space:nowrap}
 .zt span{color:#a9b8b3;font-size:15px;white-space:nowrap}
 #zClose{margin-left:auto}
-.zstage{position:relative;display:grid;place-items:center;padding:0 max(64px,6vw);touch-action:pan-y;user-select:none}
-.zstage>img{max-width:100%;max-height:100%;object-fit:contain;border-radius:8px;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.zstage{position:relative;overflow:hidden;touch-action:pan-y;user-select:none;cursor:grab}
+.zstage.drag{cursor:grabbing}
+.ztrack{display:flex;height:100%;transition:transform .42s cubic-bezier(.22,.8,.24,1);will-change:transform}
+.zstage.drag .ztrack{transition:none}
+.zslide{flex:0 0 100%;height:100%;display:grid;place-items:center;padding:0 max(64px,6vw)}
+.zslide img{max-width:100%;max-height:100%;object-fit:contain;border-radius:8px;box-shadow:0 20px 60px rgba(0,0,0,.5);pointer-events:none;transition:transform .42s,opacity .42s}
+.zslide:not(.on) img{transform:scale(.92);opacity:.45}
+@keyframes gin{from{opacity:0;transform:translateX(var(--from,40px))}to{opacity:1;transform:none}}
+.shots .main>.gin{animation:gin .38s cubic-bezier(.22,.8,.24,1)}
 .zcap{text-align:center;color:#d6e2de;font-size:15px;padding:12px 16px 4px;min-height:1.6em}
 .zbtn{display:grid;place-items:center;width:48px;height:48px;border-radius:999px;border:0;background:rgba(255,255,255,.12);color:#fff;cursor:pointer}
 .zbtn:hover{background:rgba(255,255,255,.24)}
@@ -140,7 +147,8 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:10px 24px;justify-content:space-bet
 .zthumbs button[aria-current=true]{border-color:#fff;opacity:1}
 .zthumbs img{width:100%;height:100%;object-fit:cover;border-radius:4px}
 .screen>img{cursor:zoom-in}
-@media(max-width:600px){.zstage{padding:0 8px}.zprev,.znext{width:40px;height:40px;background:rgba(0,0,0,.6)}.zprev{left:4px}.znext{right:4px}}
+@media(prefers-reduced-motion:reduce){.ztrack,.zslide img{transition:none}.shots .main>.gin{animation:none}}
+@media(max-width:600px){.zslide{padding:0 8px}.zprev,.znext{width:40px;height:40px;background:rgba(0,0,0,.6)}.zprev{left:4px}.znext{right:4px}}
 .dw{display:grid;justify-items:center;align-content:center;gap:10px;width:100%;height:100%}
 .dw svg{height:calc(100% - 76px);min-height:200px;width:auto;max-width:100%;overflow:visible;filter:drop-shadow(0 14px 24px rgba(0,0,0,.35))}
 .dw .sl{cursor:pointer}
@@ -237,7 +245,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:10px 24px;justify-content:space-bet
 
 <dialog id="zoom" aria-label="Screenshot viewer">
   <div class="zt"><img id="zIcon" alt=""><strong id="zName"></strong><span id="zCount"></span><button class="zbtn" id="zClose" type="button" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
-  <div class="zstage" id="zStage"><img id="zImg" alt=""><button class="zbtn zprev" id="zPrev" type="button" aria-label="Previous screenshot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><button class="zbtn znext" id="zNext" type="button" aria-label="Next screenshot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button></div>
+  <div class="zstage" id="zStage"><div class="ztrack" id="zTrack"></div><button class="zbtn zprev" id="zPrev" type="button" aria-label="Previous screenshot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><button class="zbtn znext" id="zNext" type="button" aria-label="Next screenshot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button></div>
   <p class="zcap" id="zCap"></p>
   <div class="zthumbs" id="zThumbs"></div>
 </dialog>
@@ -357,19 +365,22 @@ $('#figs').innerHTML=`<div><strong>${apps.length}</strong>apps</div><div><strong
 
 document.addEventListener('click',e=>{
   const t=e.target.closest('.thumbs button');
-  if(t){const a=apps.find(x=>x.id==t.dataset.app),s=a.shots[+t.dataset.i],m=document.querySelector(`#${a.id} .main`);m.innerHTML=media(a,s);wheels(m);if(s[2]=='video'){const v=m.querySelector('video');v.play().catch(()=>{})}t.parentNode.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b==t));return}
+  if(t){const a=apps.find(x=>x.id==t.dataset.app),s=a.shots[+t.dataset.i],m=document.querySelector(`#${a.id} .main`),was=t.parentNode.querySelector('[aria-pressed=true]'),dir=was&&+was.dataset.i>+t.dataset.i?-1:1;m.innerHTML=media(a,s);const nm=m.firstElementChild;if(nm&&was!=t){nm.style.setProperty('--from',dir*48+'px');nm.classList.add('gin')}wheels(m);if(s[2]=='video'){const v=m.querySelector('video');v.play().catch(()=>{})}t.parentNode.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b==t));return}
   const z=e.target.closest('.shots .main:not(.noshot) img');
   if(z){const art=z.closest('.app'),a=apps.find(x=>x.id==art.id),cur=art.querySelector('.thumbs [aria-pressed=true]');openZoom(a,cur?+cur.dataset.i:0);return}
   const h=e.target.closest('.screen>img');
   if(h){const a=apps.find(x=>x.name==$('#wName').textContent);if(a&&a.shots){const k=a.hero?a.shots.findIndex(s=>s[0]==a.hero[0]):0;openZoom(a,k<0?0:k)}}
 });
 let zA=null,zL=[],zI=0;
+const zW=()=>$('#zStage').clientWidth;
+const zPos=(dx=0)=>{$('#zTrack').style.transform=`translateX(${-zI*zW()+dx}px)`};
 const zShow=i=>{
-  zI=(i+zL.length)%zL.length;const [k,cap]=zL[zI][1];
-  $('#zImg').src=src(k);$('#zImg').alt=`${zA.name}: ${cap}`;$('#zCap').textContent=cap;
+  zI=Math.max(0,Math.min(zL.length-1,i));zPos();
+  const cap=zL[zI][1][1];$('#zCap').textContent=cap;
   $('#zCount').textContent=zL.length>1?`${zI+1} of ${zL.length}`:'';
-  $('#zPrev').hidden=$('#zNext').hidden=zL.length<2;
-  $('#zThumbs').querySelectorAll('button').forEach((b,j)=>{b.setAttribute('aria-current',j==zI);if(j==zI)b.scrollIntoView({block:'nearest',inline:'center'})});
+  $('#zPrev').hidden=$('#zNext').hidden=zL.length<2;$('#zPrev').disabled=zI==0;$('#zNext').disabled=zI==zL.length-1;
+  $('#zTrack').querySelectorAll('.zslide').forEach((el,j)=>el.classList.toggle('on',j==zI));
+  $('#zThumbs').querySelectorAll('button').forEach((b,j)=>{b.setAttribute('aria-current',j==zI);if(j==zI)b.scrollIntoView({block:'nearest',inline:'center',behavior:'smooth'})});
   const t=document.querySelector(`#${zA.id} .thumbs button[data-i="${zL[zI][0]}"]`);
   if(t&&t.getAttribute('aria-pressed')!='true')t.click();
 };
@@ -377,20 +388,30 @@ function openZoom(a,shotIdx){
   zA=a;zL=a.shots.map((s,i)=>[i,s]).filter(x=>!x[1][2]);if(!zL.length)return;
   let start=zL.findIndex(x=>x[0]==shotIdx);if(start<0)start=0;
   $('#zIcon').src=a.icon||'';$('#zIcon').hidden=!a.icon;$('#zName').textContent=a.name;
+  $('#zTrack').innerHTML=zL.map(x=>`<div class="zslide"><img src="${src(x[1][0])}" alt="${a.name}: ${x[1][1]}" draggable="false"></div>`).join('');
   $('#zThumbs').innerHTML=zL.length>1?zL.map((x,j)=>`<button type="button" data-j="${j}" aria-label="${x[1][1]}"><img src="${src(x[1][0])}" alt=""></button>`).join(''):'';
-  const d=$('#zoom');if(!d.open&&d.showModal){d.showModal();$('#zNext').hidden||$('#zNext').focus({focusVisible:false})}zShow(start);
+  const d=$('#zoom');
+  if(!d.open&&d.showModal){d.showModal();$('#zNext').hidden||$('#zNext').focus({focusVisible:false})}
+  $('#zStage').classList.add('drag');zI=start;zPos();$('#zTrack').offsetWidth;$('#zStage').classList.remove('drag');
+  zShow(start);
 }
 $('#zClose').addEventListener('click',()=>$('#zoom').close());
 $('#zPrev').addEventListener('click',()=>zShow(zI-1));
 $('#zNext').addEventListener('click',()=>zShow(zI+1));
 $('#zThumbs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)zShow(+b.dataset.j)});
 $('#zoom').addEventListener('keydown',e=>{if(e.key=='ArrowRight'){e.preventDefault();zShow(zI+1)}else if(e.key=='ArrowLeft'){e.preventDefault();zShow(zI-1)}});
-$('#zStage').addEventListener('click',e=>{if(e.target.id=='zStage')$('#zoom').close()});
 $('#zoom').addEventListener('click',e=>{if(e.target.id=='zoom')$('#zoom').close()});
-let zX=null;
-$('#zStage').addEventListener('pointerdown',e=>{zX=e.clientX});
-$('#zStage').addEventListener('pointerup',e=>{if(zX!=null&&zL.length>1){const dx=e.clientX-zX;if(Math.abs(dx)>50)zShow(zI+(dx<0?1:-1))}zX=null});
-$('#zImg').addEventListener('dragstart',e=>e.preventDefault());
+addEventListener('resize',()=>{if($('#zoom').open){$('#zStage').classList.add('drag');zPos();requestAnimationFrame(()=>$('#zStage').classList.remove('drag'))}});
+let zX=null,zDX=0,zMoved=false;
+const st=$('#zStage');
+st.addEventListener('pointerdown',e=>{if(e.button||e.target.closest('.zbtn'))return;zX=e.clientX;zDX=0;zMoved=false;st.setPointerCapture(e.pointerId)});
+st.addEventListener('pointermove',e=>{if(zX==null)return;zDX=e.clientX-zX;if(Math.abs(zDX)>4){zMoved=true;st.classList.add('drag');
+  const edge=(zI==0&&zDX>0)||(zI==zL.length-1&&zDX<0);zPos(edge?zDX/3:zDX)}});
+const zEnd=()=>{if(zX==null)return;st.classList.remove('drag');const w=zW();
+  if(zMoved&&Math.abs(zDX)>Math.min(90,w*.15))zShow(zI+(zDX<0?1:-1));else zPos();
+  if(!zMoved)$('#zoom').close();zX=null};
+st.addEventListener('pointerup',e=>{if(zX!=null&&!zMoved){const r=$('#zTrack').children[zI].querySelector('img').getBoundingClientRect();if(e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom)zMoved=true}zEnd()});
+st.addEventListener('pointercancel',()=>{zMoved=true;zEnd()});
 
 const SETS={convert:{hub:'Convert',items:['JPG','PNG','WEBP','AVIF','TIFF','GIF','ICO','PDF'],done:x=>`Saved photo.${x.toLowerCase()} next to the original`},
  tools:{hub:'Tools',items:['Compress','Crop & Resize','Rotate 90°','Flip','Grayscale','Strip metadata','Zip'],done:x=>`${x} applied, saved as a copy`},
