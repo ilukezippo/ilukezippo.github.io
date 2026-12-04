@@ -132,7 +132,14 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:10px 24px;justify-content:space-bet
 .zstage.drag .ztrack{transition:none}
 .zslide{flex:0 0 100%;height:100%;display:grid;place-items:center;padding:0 max(64px,6vw)}
 .zslide img{max-width:100%;max-height:100%;object-fit:contain;border-radius:8px;box-shadow:0 20px 60px rgba(0,0,0,.5);pointer-events:none;transition:transform .42s,opacity .42s}
-.zslide:not(.on) img{transform:scale(.92);opacity:.45}
+.zslide:not(.on) img,.zslide:not(.on) video{transform:scale(.92);opacity:.45}
+.zslide video{max-width:100%;max-height:100%;width:auto;border-radius:8px;background:#000;box-shadow:0 20px 60px rgba(0,0,0,.5);transition:transform .42s,opacity .42s}
+.zthumbs .vt{position:relative}
+.zthumbs .vt::after{content:"";position:absolute;inset:0;margin:auto;width:0;height:0;border-left:13px solid #fff;border-top:8px solid transparent;border-bottom:8px solid transparent;filter:drop-shadow(0 1px 3px rgba(0,0,0,.6))}
+.zexp{position:absolute;top:10px;right:10px;width:40px;height:40px;border-radius:10px;border:0;background:rgba(0,0,0,.55);color:#fff;display:grid;place-items:center;cursor:pointer}
+.zexp:hover{background:rgba(0,0,0,.8)}
+.zexp svg{width:20px;height:20px}
+.screen .zexp{display:none}
 @keyframes gin{from{opacity:0;transform:translateX(var(--from,40px))}to{opacity:1;transform:none}}
 .shots .main>.gin{animation:gin .38s cubic-bezier(.22,.8,.24,1)}
 .zcap{text-align:center;color:#d6e2de;font-size:15px;padding:12px 16px 4px;min-height:1.6em}
@@ -260,7 +267,7 @@ const apps=[
  f:['Convert images, video, audio, documents and archives (HEIC to JPG, video to MP4, folder to 7z…)','Tools wheel: compress, crop and resize, trim with a preview, merge, split','Float videos and pictures on top of other windows, plus desktop sticky notes','Browser extension for Chrome and Firefox, Send to phone by QR code'],
  meta:['Windows 10 / 11','Installer or portable','MIT','Python'],
  hero:['dw-combo','Try the wheel: hover a slice','wheel'],
- shots:[['/DragWheel/video/dragwheel-poster.jpg','Watch the video (under 2 minutes)','video'],['dw-slices','Choose which slices each wheel shows'],['dw-editor','Built-in photo editor'],['dw-archives','Archive tools'],['dw-arabic','Full Arabic interface']]},
+ shots:[['/DragWheel/video/dragwheel-poster.jpg','Watch the video (under 2 minutes)','video','/DragWheel/video/dragwheel.mp4'],['dw-slices','Choose which slices each wheel shows'],['dw-editor','Built-in photo editor'],['dw-archives','Archive tools'],['dw-arabic','Full Arabic interface']]},
 {id:'vcf-desk',dl:'exe',dl2:'apk',also:'android',g:1,name:'VCF Desk',repo:'VCF-Desk',c:'#7b8cff',icon:'img/vcf-icon.webp',tag:'Contacts manager for Windows and Android.',
  desc:'A free, modern vCard (.vcf) editor. Open the contacts exported from your phone, fix them, and send them anywhere. On Android it edits the phone\'s own contacts directly, including your Google accounts, which sync to Google Contacts by themselves. Fields it doesn\'t display are kept exactly as they were, and Arabic names are never garbled.',
  f:['Opens exports from Android, iPhone, Google Contacts, Outlook and Samsung','Search by name, phone or email; bulk-edit many contacts at once','Import from vCard, Excel, CSV or Access, with Arabic headings matched automatically','Export for Android, iPhone, Google, Outlook, Excel or Access, or edit the raw vCard','Android app: bulk edit with preview, automatic backup and undo, and a two-pane view on foldables'],
@@ -332,7 +339,7 @@ const andIcon='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><
 const dlIcon='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 4v11m-5-5 5 5 5-5M5 20h14"/></svg>';
 const repo=a=>GH+(a.repo||a.name);
 const src=k=>k[0]=='/'?k:`img/${k}.webp`;
-const media=(a,s)=>s[2]=='wheel'?`<div class="dw"></div>`:s[2]=='video'?`<video controls preload="metadata" playsinline poster="${s[0]}"><source src="/DragWheel/video/dragwheel.mp4" type="video/mp4"></video>`:`<img src="${src(s[0])}" alt="${a.name}: ${s[1]}" loading="lazy">`;
+const media=(a,s)=>s[2]=='wheel'?`<div class="dw"></div>`:s[2]=='video'?`<video controls preload="metadata" playsinline poster="${s[0]}"><source src="${s[3]}" type="video/mp4"></video><button type="button" class="zexp" aria-label="Open in the viewer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>`:`<img src="${src(s[0])}" alt="${a.name}: ${s[1]}" loading="lazy">`;
 const card=a=>{
   const shot=a.shots?`<div class="main">${media(a,a.shots[0])}</div>`+(a.shots.length>1?`<div class="thumbs">${a.shots.map((s,i)=>`<button type="button" aria-pressed="${i==0}" data-app="${a.id}" data-i="${i}" aria-label="${s[1]}"><img src="${src(s[0])}" alt="" loading="lazy"></button>`).join('')}</div>`:'')
     :`<div class="main noshot">${ico(a)}<ul>${a.chips.map(c=>`<li>${c}</li>`).join('')}</ul></div>`;
@@ -365,9 +372,11 @@ $('#figs').innerHTML=`<div><strong>${apps.length}</strong>apps</div><div><strong
 
 document.addEventListener('click',e=>{
   const t=e.target.closest('.thumbs button');
-  if(t){const a=apps.find(x=>x.id==t.dataset.app),s=a.shots[+t.dataset.i],m=document.querySelector(`#${a.id} .main`),was=t.parentNode.querySelector('[aria-pressed=true]'),dir=was&&+was.dataset.i>+t.dataset.i?-1:1;m.innerHTML=media(a,s);const nm=m.firstElementChild;if(nm&&was!=t){nm.style.setProperty('--from',dir*48+'px');nm.classList.add('gin')}wheels(m);if(s[2]=='video'){const v=m.querySelector('video');v.play().catch(()=>{})}t.parentNode.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b==t));return}
+  if(t){const a=apps.find(x=>x.id==t.dataset.app),s=a.shots[+t.dataset.i],m=document.querySelector(`#${a.id} .main`),was=t.parentNode.querySelector('[aria-pressed=true]'),dir=was&&+was.dataset.i>+t.dataset.i?-1:1;m.innerHTML=media(a,s);const nm=m.firstElementChild;if(nm&&was!=t){nm.style.setProperty('--from',dir*48+'px');nm.classList.add('gin')}wheels(m);if(s[2]=='video'&&e.isTrusted){const v=m.querySelector('video');v.play().catch(()=>{})}t.parentNode.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b==t));return}
   const z=e.target.closest('.shots .main:not(.noshot) img');
   if(z){const art=z.closest('.app'),a=apps.find(x=>x.id==art.id),cur=art.querySelector('.thumbs [aria-pressed=true]');openZoom(a,cur?+cur.dataset.i:0);return}
+  const x=e.target.closest('.shots .zexp');
+  if(x){const art=x.closest('.app'),a=apps.find(y=>y.id==art.id),cur=art.querySelector('.thumbs [aria-pressed=true]'),v=art.querySelector('.main video');if(v)v.pause();openZoom(a,cur?+cur.dataset.i:0);return}
   const h=e.target.closest('.screen>img');
   if(h){const a=apps.find(x=>x.name==$('#wName').textContent);if(a&&a.shots){const k=a.hero?a.shots.findIndex(s=>s[0]==a.hero[0]):0;openZoom(a,k<0?0:k)}}
 });
@@ -379,23 +388,24 @@ const zShow=i=>{
   const cap=zL[zI][1][1];$('#zCap').textContent=cap;
   $('#zCount').textContent=zL.length>1?`${zI+1} of ${zL.length}`:'';
   $('#zPrev').hidden=$('#zNext').hidden=zL.length<2;$('#zPrev').disabled=zI==0;$('#zNext').disabled=zI==zL.length-1;
-  $('#zTrack').querySelectorAll('.zslide').forEach((el,j)=>el.classList.toggle('on',j==zI));
+  $('#zTrack').querySelectorAll('.zslide').forEach((el,j)=>{el.classList.toggle('on',j==zI);const v=el.querySelector('video');if(v&&j!=zI)v.pause()});
   $('#zThumbs').querySelectorAll('button').forEach((b,j)=>{b.setAttribute('aria-current',j==zI);if(j==zI)b.scrollIntoView({block:'nearest',inline:'center',behavior:'smooth'})});
   const t=document.querySelector(`#${zA.id} .thumbs button[data-i="${zL[zI][0]}"]`);
   if(t&&t.getAttribute('aria-pressed')!='true')t.click();
 };
 function openZoom(a,shotIdx){
-  zA=a;zL=a.shots.map((s,i)=>[i,s]).filter(x=>!x[1][2]);if(!zL.length)return;
+  zA=a;zL=a.shots.map((s,i)=>[i,s]).filter(x=>x[1][2]!='wheel');document.querySelectorAll('.shots video').forEach(v=>v.pause());if(!zL.length)return;
   let start=zL.findIndex(x=>x[0]==shotIdx);if(start<0)start=0;
   $('#zIcon').src=a.icon||'';$('#zIcon').hidden=!a.icon;$('#zName').textContent=a.name;
-  $('#zTrack').innerHTML=zL.map(x=>`<div class="zslide"><img src="${src(x[1][0])}" alt="${a.name}: ${x[1][1]}" draggable="false"></div>`).join('');
-  $('#zThumbs').innerHTML=zL.length>1?zL.map((x,j)=>`<button type="button" data-j="${j}" aria-label="${x[1][1]}"><img src="${src(x[1][0])}" alt=""></button>`).join(''):'';
+  $('#zTrack').innerHTML=zL.map(x=>`<div class="zslide">${x[1][2]=='video'?`<video controls playsinline preload="metadata" poster="${x[1][0]}"><source src="${x[1][3]}" type="video/mp4"></video>`:`<img src="${src(x[1][0])}" alt="${a.name}: ${x[1][1]}" draggable="false">`}</div>`).join('');
+  $('#zThumbs').innerHTML=zL.length>1?zL.map((x,j)=>`<button type="button" data-j="${j}" aria-label="${x[1][1]}"${x[1][2]=='video'?' class="vt"':''}><img src="${src(x[1][0])}" alt=""></button>`).join(''):'';
   const d=$('#zoom');
   if(!d.open&&d.showModal){d.showModal();$('#zNext').hidden||$('#zNext').focus({focusVisible:false})}
   $('#zStage').classList.add('drag');zI=start;zPos();$('#zTrack').offsetWidth;$('#zStage').classList.remove('drag');
   zShow(start);
 }
 $('#zClose').addEventListener('click',()=>$('#zoom').close());
+$('#zoom').addEventListener('close',()=>$('#zTrack').querySelectorAll('video').forEach(v=>v.pause()));
 $('#zPrev').addEventListener('click',()=>zShow(zI-1));
 $('#zNext').addEventListener('click',()=>zShow(zI+1));
 $('#zThumbs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)zShow(+b.dataset.j)});
@@ -404,13 +414,13 @@ $('#zoom').addEventListener('click',e=>{if(e.target.id=='zoom')$('#zoom').close(
 addEventListener('resize',()=>{if($('#zoom').open){$('#zStage').classList.add('drag');zPos();requestAnimationFrame(()=>$('#zStage').classList.remove('drag'))}});
 let zX=null,zDX=0,zMoved=false;
 const st=$('#zStage');
-st.addEventListener('pointerdown',e=>{if(e.button||e.target.closest('.zbtn'))return;zX=e.clientX;zDX=0;zMoved=false;st.setPointerCapture(e.pointerId)});
+st.addEventListener('pointerdown',e=>{if(e.button||e.target.closest('.zbtn,video'))return;zX=e.clientX;zDX=0;zMoved=false;st.setPointerCapture(e.pointerId)});
 st.addEventListener('pointermove',e=>{if(zX==null)return;zDX=e.clientX-zX;if(Math.abs(zDX)>4){zMoved=true;st.classList.add('drag');
   const edge=(zI==0&&zDX>0)||(zI==zL.length-1&&zDX<0);zPos(edge?zDX/3:zDX)}});
 const zEnd=()=>{if(zX==null)return;st.classList.remove('drag');const w=zW();
   if(zMoved&&Math.abs(zDX)>Math.min(90,w*.15))zShow(zI+(zDX<0?1:-1));else zPos();
   if(!zMoved)$('#zoom').close();zX=null};
-st.addEventListener('pointerup',e=>{if(zX!=null&&!zMoved){const r=$('#zTrack').children[zI].querySelector('img').getBoundingClientRect();if(e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom)zMoved=true}zEnd()});
+st.addEventListener('pointerup',e=>{if(zX!=null&&!zMoved){const r=$('#zTrack').children[zI].firstElementChild.getBoundingClientRect();if(e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom)zMoved=true}zEnd()});
 st.addEventListener('pointercancel',()=>{zMoved=true;zEnd()});
 
 const SETS={convert:{hub:'Convert',items:['JPG','PNG','WEBP','AVIF','TIFF','GIF','ICO','PDF'],done:x=>`Saved photo.${x.toLowerCase()} next to the original`},
