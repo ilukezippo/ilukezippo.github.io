@@ -193,7 +193,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:10px 24px;justify-content:space-bet
     <nav class="nav">
       <a class="brand" href="#top"><img src="img/logo.svg" alt="" width="36" height="36">ilukezippo</a>
       <a class="l" href="#windows">Windows</a>
-      <a class="l" href="#steam-deck">Steam Deck</a>
+      <a class="l" href="#steamos">SteamOS</a>
       <a class="l" href="#android">Android</a>
       <a class="l" href="#about">About</a>
       <a class="l" href="https://github.com/ilukezippo">GitHub</a>
@@ -204,7 +204,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:10px 24px;justify-content:space-bet
         <p class="byline">Made in Kuwait by <b>ilukezippo</b>, also known as BoYaoqub</p>
       </div>
       <div>
-        <p>Free, open-source apps for Windows, Steam Deck and Android. Each one does a single job well: convert files, fix contacts, fetch subtitles, update apps, repair Windows, download videos on your phone, compare prices across Kuwait's online stores, turn a Galaxy Z Fold into a laptop and make games easier to play. In English and Arabic.</p>
+        <p>Free, open-source apps for Windows, SteamOS and Android. Each one does a single job well: convert files, fix contacts, fetch subtitles, update apps, repair Windows, download videos on your phone, compare prices across Kuwait's online stores, turn a Galaxy Z Fold into a laptop and make games easier to play. In English and Arabic.</p>
         <div class="figs" id="figs"></div>
       </div>
     </div>
@@ -298,10 +298,10 @@ const apps=[
  f:['Original Xbox: extract, create a bootable XISO, rewrite to strip padding, list files','Xbox 360: extract to XEX folders or convert to Games on Demand, with trimming','Batch processing and drag and drop','Deletes source ISOs only after a verified successful process'],
  meta:['Windows 10 / 11','Portable ZIP','MIT','C# / WPF'],
  shots:[['xb-main','Main window']]},
-{id:'cheatdeck-2',dl:'zip',g:2,name:'CheatDeck 2',repo:'CheatDeck2',c:'#1a9fff',svg:cdSvg,tag:'Trainers and launch options on Steam Deck.',
+{id:'cheatdeck-2',dl:'zip',g:2,name:'CheatDeck 2',repo:'CheatDeck2',c:'#1a9fff',svg:cdSvg,tag:'Trainers and launch options on SteamOS.',
  desc:'A Decky Loader plugin that starts a trainer or other Windows program alongside your game in the same Proton environment, right from the game\'s menu in Gaming Mode, and manages launch options for you.',
  f:['Pick an .exe or .bat to run next to the game; it closes when the game exits','Search FLiNG Trainer and attach a trainer without leaving Gaming Mode','Set the game language through locale variables','One-tap launch options: desktop mode, no FSYNC, WineD3D, audio latency and more'],
- meta:['Steam Deck','Decky Loader','GPL 3.0','TypeScript'],
+ meta:['SteamOS','Decky Loader','GPL 3.0','TypeScript'],
  shots:[['cd-normal','Normal tab: pick a trainer and language'],['cd-menu','CheatDeck 2 in the game menu'],['cd-trainer','A trainer running beside the game'],['cd-results','Search FLiNG trainers'],['cd-versions','Pick a trainer version'],['cd-advanced','Advanced launch options'],['cd-custom','Custom launch options']]},
 {id:'trainer-overlay',dl:'exe',g:2,name:'Trainer Overlay',repo:'trainer-overlay',c:'#7a4fba',icon:'img/to-icon.webp',tag:'Game trainers you can use from the couch.',
  desc:'A lightweight overlay for managing and using game trainers with a controller. It slides in over your game without stealing focus, reads a JSON trainer library, and can download trainers straight from GitHub. For offline, single-player games.',
@@ -345,13 +345,13 @@ const card=a=>{
     :`<div class="main noshot">${ico(a)}<ul>${a.chips.map(c=>`<li>${c}</li>`).join('')}</ul></div>`;
   return `<article class="app" id="${a.id}" style="--c:${a.c}"><div class="shots">${shot}</div><div class="info"><div class="head">${ico(a)}<div><h3>${a.name}</h3><div class="tag">${a.tag}</div></div></div><p>${a.desc}</p><ul class="f">${a.f.map(x=>`<li>${x}</li>`).join('')}</ul><div class="meta">${a.meta.map(m=>`<span>${m}</span>`).join('')}</div><div class="btns">${a.dl2?`<a class="btn p" data-dl="${a.id}" href="${repo(a)}/releases/latest">${winIcon}Download for Windows</a><a class="btn p" data-dl2="${a.id}" href="${a.dl2url||repo(a)+'/releases/latest'}">${andIcon}Download for Android</a>`:`<a class="btn p" data-dl="${a.id}" href="${repo(a)}/releases/latest">${dlIcon}Download</a>`}<a class="btn" href="${repo(a)}">${ghIcon}View on GitHub</a>${a.site?`<a class="btn" href="${a.site}">Website</a>`:''}</div><p class="dl-ver" data-ver="${a.id}">Latest release on GitHub</p></div></article>`;
 };
-const plat=a=>a.id=='cheatdeck-2'?'steam-deck':a.g==3?'android':'windows';
+const plat=a=>a.id=='cheatdeck-2'?'steamos':a.g==3?'android':'windows';
 const onTab=(a,k)=>plat(a)==k||a.also==k;
 const order=[...apps.filter(a=>a.g==1),...apps.filter(a=>a.g==2),...apps.filter(a=>a.g==3)];
 $('#list').innerHTML=order.map(card).join('');
 const TABS=[['all','All apps','','Everything, newest additions included.'],
  ['windows','Windows','<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 5.5 10.5 4.5v7H3zM12 4.3 21 3v8.5h-9zM3 13h7.5v7L3 19zM12 13h9v8l-9-1.3z"/></svg>','Desktop tools for files, contacts, subtitles, repairs, games and backups. Your data stays on your PC.'],
- ['steam-deck','Steam Deck','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="7" width="20" height="10" rx="5"/><circle cx="7" cy="12" r="1.6" fill="currentColor"/><rect x="10" y="9.5" width="4" height="5" rx="1"/><circle cx="17" cy="12" r="1.6" fill="currentColor"/></svg>','Decky Loader plugins that work right inside Gaming Mode.'],
+ ['steamos','SteamOS','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M7 8h10a4 4 0 0 1 4 4v1.5a3 3 0 0 1-5.2 2L14.5 14h-5l-1.3 1.5A3 3 0 0 1 3 13.5V12a4 4 0 0 1 4-4z"/><path d="M8 10.5v3M6.5 12h3"/><circle cx="15.5" cy="11.2" r=".6" fill="currentColor"/><circle cx="17" cy="12.8" r=".6" fill="currentColor"/></svg>','Decky Loader plugins that work right inside Gaming Mode.'],
  ['android','Android','<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5 10h14v8a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2zM5.5 9a6.5 5.5 0 0 1 13 0zM8.2 3.3l1.5 2.4M15.8 3.3l-1.5 2.4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><circle cx="9.5" cy="7" r=".9" fill="var(--bg)"/><circle cx="14.5" cy="7" r=".9" fill="var(--bg)"/></svg>','Phone apps with no ads and no tracking, installed straight from GitHub.']];
 $('#tabs').innerHTML=TABS.map(([k,l,ic])=>`<button type="button" role="tab" data-t="${k}" aria-selected="false">${ic}${l}<span>${k=='all'?apps.length:apps.filter(a=>onTab(a,k)).length}</span></button>`).join('');
 const setTab=(k,scroll)=>{
@@ -363,7 +363,7 @@ const setTab=(k,scroll)=>{
   if(scroll)$('#apps').scrollIntoView();
 };
 $('#tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){setTab(b.dataset.t);try{history.replaceState(null,'',b.dataset.t=='all'?'#apps':'#'+b.dataset.t)}catch(x){}}});
-const fromHash=scroll=>{const h=location.hash.slice(1);
+const fromHash=scroll=>{const h=location.hash.slice(1)=='steam-deck'?'steamos':location.hash.slice(1);
   if(TABS.some(t=>t[0]==h)){setTab(h,true);return}
   const a=apps.find(x=>x.id==h);if(a&&document.getElementById(a.id).hidden){setTab('all');document.getElementById(a.id).scrollIntoView()}};
 setTab('all');fromHash(true);
